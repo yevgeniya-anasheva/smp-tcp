@@ -1,0 +1,116 @@
+@startuml
+class server.SmpServerForm {
+- TextArea logArea
++ void start(Stage)
++ {static} void main(String[])
+}
+
+
+class server.SmpServer {
+~ {static} String KEYSTORE_FILE
+~ {static} String PASSWORD
+- {static} SSLContext configureSSL()
+- {static} void ensureKeyStore()
++ {static} void start(int)
++ {static} void main(String[])
+}
+
+
+class protocol.Message {
+- String sender
+- String content
++ String getSender()
++ String getContent()
+}
+
+
+class client.SmpClient {
+- MyStreamSocket socket
+- String username
++ void connect(String,int)
++ void login(String)
++ void upload(String)
++ List<Message> downloadAll()
++ List<Message> downloadByUser(String)
++ void logoff()
++ String getUsername()
+- String checkSuccessCode(int)
+- List<Message> readMessageList(String)
+}
+
+
+class client.SmpClientForm {
+- SmpClient client
+- Stage primaryStage
+- ObservableList<Message> messageList
+- Label statusLabel
++ void start(Stage)
+- Scene createLoginScene()
+- Scene createMessagingScene()
++ {static} void main(String[])
+}
+
+
+class server.MessageList {
+- List<Message> messages
++ void addMessage(String,String)
++ List<Message> getAllMessages()
++ List<Message> getMessagesBySender(String)
+}
+
+
+class protocol.SmpProtocol {
++ {static} int LOGIN_REQUEST
++ {static} int UPLOAD_REQUEST
++ {static} int DOWNLOAD_ALL_REQUEST
++ {static} int DOWNLOAD_ONE_REQUEST
++ {static} int LOGOFF_REQUEST
++ {static} int LOGIN_SUCCESS
++ {static} int LOGIN_FAILURE
++ {static} int UPLOAD_SUCCESS
++ {static} int UPLOAD_FAILURE
++ {static} int DOWNLOAD_ALL_SUCCESS
++ {static} int DOWNLOAD_ONE_SUCCESS
++ {static} int DOWNLOAD_ONE_FAILURE
++ {static} int LOGOFF_SUCCESS
++ {static} int UNKNOWN_REQUEST
++ {static} String FIELD_SEP
++ {static} int DEFAULT_PORT
++ {static} int getCode(String)
++ {static} String getContent(String)
+}
+
+
+class server.SmpServerThread {
+- MyStreamSocket socket
+- MessageList store
+- String loggedInUser
++ void run()
+- void handleLogin(String)
+- void handleUpload(String)
+- void handleDownloadAll()
+- void handleDownloadByUser(String)
+- void handleLogoff()
+- String formatMessage(Message)
+- void send(int,String)
+}
+
+
+class server.MyStreamSocket {
+- Socket socket
+- BufferedReader input
+- PrintWriter output
+- void setStreams()
++ void sendMessage(String)
++ String receiveMessage()
++ void close()
+}
+
+
+
+
+javafx.application.Application <|-- server.SmpServerForm
+javafx.application.Application <|-- client.SmpClientForm
+server.Runnable <|.. server.SmpServerThread
+server.Socket <|-- server.MyStreamSocket
+@enduml
